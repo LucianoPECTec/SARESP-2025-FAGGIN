@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Resultados SARESP 2025 | PEI Faggin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        
+        .font-elegant { font-family: 'Playfair Display', serif; }
+        
+        /* Cores PEI */
+        .bg-pei { background-color: #008568; }
+        .text-pei { color: #008568; }
+        .border-pei { border-color: #008568; }
+
+        /* Abas do Menu */
+        .tab-btn { 
+            transition: all 0.2s ease; 
+            border-bottom: 4px solid transparent; 
+            opacity: 0.7;
+            background: white;
+            margin-right: 4px;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            color: #4B5563;
+        }
+        .tab-btn:hover { transform: translateY(-1px); opacity: 1; }
+        .tab-btn.active { opacity: 1; font-weight: 800; background-color: white; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+
+        /* Cores Específicas */
+        .btn-consolidado.active { color: #18181B; border-bottom-color: #18181B; } 
+        .btn-areas.active { color: #7C3AED; border-bottom-color: #7C3AED; background-color: #F5F3FF; }
+        .btn-insights.active { color: #BE185D; border-bottom-color: #BE185D; background-color: #FDF2F8; }
+        .btn-6.active { color: #059669; border-bottom-color: #059669; background-color: #ECFDF5; } 
+        .btn-7.active { color: #2563EB; border-bottom-color: #2563EB; background-color: #EFF6FF; } 
+        .btn-8.active { color: #D97706; border-bottom-color: #D97706; background-color: #FFFBEB; } 
+        .btn-9.active { color: #4338ca; border-bottom-color: #4338ca; background-color: #eef2ff; } 
+
+        /* Animação Card */
+        .turma-card { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CORREÇÃO DO TREMOR (ESTABILIDADE) */
+        /* Adiciona uma borda transparente em TODAS as linhas para reservar espaço */
+        tbody tr {
+            border-left: 4px solid transparent;
+            transition: background-color 0.2s ease, border-left-color 0.2s ease;
+        }
+        
+        /* Destaque SEM Zoom (Apenas cor e borda) */
+        tr.row-diamante:hover { background-color: #EFF6FF; border-left-color: #2563EB; }
+        tr.row-ouro:hover { background-color: #FFFBEB; border-left-color: #D97706; }
+        tr.row-atencao:hover { background-color: #FFF7ED; border-left-color: #EA580C; }
+        tr.row-padrao:hover { background-color: #F9FAFB; border-left-color: #9CA3AF; }
+
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <header class="bg-zinc-900 text-white shadow-lg border-b-4 border-pei sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="flex flex-col">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-[#008568] font-bold">Programa Ensino Integral</span>
+                    <span class="text-xl font-bold tracking-tight">E.E. João Ernesto Faggin</span>
+                </div>
+            </div>
+            <div class="hidden md:block text-xs font-bold uppercase bg-white/10 px-4 py-1.5 rounded-full tracking-wide border border-white/20">
+                Resultados SARESP 2025
+            </div>
+        </div>
+        
+        <div class="bg-gray-100 border-t border-zinc-800 shadow-inner overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex px-4 pt-3 pb-0 space-x-1" id="menu-container">
+                </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow" id="content-area">
+        </main>
+
+    <footer class="bg-white border-t border-gray-200 py-12 mt-auto">
+        <div class="max-w-4xl mx-auto text-center px-6">
+            <h2 class="text-2xl font-bold text-pei mb-3">PEI João Ernesto Faggin</h2>
+            <div class="w-16 h-1 bg-pei mx-auto mb-4 rounded-full"></div>
+            <p class="text-xl text-gray-600 font-elegant italic font-medium">
+                "Construindo Juntos o Futuro da Educação"
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // CORES DE STATUS
+        const statusColors = {
+            diamante: "text-blue-700 bg-blue-50 border-blue-200",
+            ouro: "text-yellow-700 bg-yellow-50 border-yellow-200",
+            avanco: "text-green-700 bg-green-50 border-green-200",
+            atencao: "text-orange-700 bg-orange-50 border-orange-200",
+            aguardando: "text-gray-500 bg-gray-100 border-gray-200"
+        };
+
+        // DADOS
+        const consolidadoData = [
+            { "Disciplina": "L. Portuguesa", "Base": 4.14, "Ouro": 4.50, "Diamante": 4.81, "Resultado": 4.82, "StatusText": "Superou Diamante", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+            { "Disciplina": "L. Inglesa", "Base": 3.78, "Ouro": 4.18, "Diamante": 4.48, "Resultado": 4.25, "StatusText": "Superou Ouro", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+            { "Disciplina": "História", "Base": 3.08, "Ouro": 3.48, "Diamante": 3.87, "Resultado": 4.21, "StatusText": "Superou Diamante", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+            { "Disciplina": "Ciências", "Base": 3.13, "Ouro": 3.53, "Diamante": 3.90, "Resultado": 3.94, "StatusText": "Superou Diamante", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+            { "Disciplina": "Matemática", "Base": 2.97, "Ouro": 3.36, "Diamante": 3.72, "Resultado": 4.09, "StatusText": "Superou Diamante", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+            { "Disciplina": "Geografia", "Base": 3.10, "Ouro": 3.37, "Diamante": 3.76, "Resultado": 3.80, "StatusText": "Superou Diamante", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" }
+        ];
+
+        // Áreas do Conhecimento
+        const areasData = [
+            { "Area": "Linguagens e Códigos", "Disciplinas": ["L. Portuguesa", "L. Inglesa"], "Icon": "📚", "Color": "text-purple-700 bg-purple-50 border-purple-200" },
+            { "Area": "Ciências Humanas", "Disciplinas": ["História", "Geografia"], "Icon": "🌍", "Color": "text-orange-700 bg-orange-50 border-orange-200" },
+            { "Area": "Ciências da Natureza e Matemática", "Disciplinas": ["Ciências", "Matemática"], "Icon": "🔬", "Color": "text-blue-700 bg-blue-50 border-blue-200" }
+        ];
+        
+        const calculatedAreas = areasData.map(area => {
+            const discs = consolidadoData.filter(d => area.Disciplinas.includes(d.Disciplina));
+            const avg = discs.reduce((sum, d) => sum + d.Resultado, 0) / discs.length;
+            return { ...area, "Resultado": avg };
+        });
+
+        // INSIGHTS
+        const insightsData = {
+            "topAdvance": [
+                { "Turma": "7ºC", "Disciplina": "Matemática", "Delta": "+73%", "Val": 4.50 },
+                { "Turma": "6ºA", "Disciplina": "Ciências", "Delta": "+65%", "Val": 4.46 },
+                { "Turma": "7ºB", "Disciplina": "Matemática", "Delta": "+61%", "Val": 4.20 }
+            ],
+            "attentionPoints": [
+                { "Turma": "8ºA", "Disciplina": "L. Inglesa", "Delta": "-4.9%", "Val": 3.33 },
+                { "Turma": "9ºB", "Disciplina": "Geografia", "Delta": "-2.6%", "Val": 3.41 },
+                { "Turma": "8ºB", "Disciplina": "L. Inglesa", "Delta": "-1.7%", "Val": 3.44 }
+            ],
+            "challengeFocus": [
+                { "Turma": "6ºB", "Disciplina": "História", "Msg": "Superou Ouro, faltam 0.3 para Diamante" },
+                { "Turma": "6ºC", "Disciplina": "Geografia", "Msg": "Superou Ouro, faltam 0.06 para Diamante" },
+                { "Turma": "7ºB", "Disciplina": "Ciências", "Msg": "Superou Ouro, faltam 0.1 para Diamante" }
+            ]
+        };
+
+        const data = {
+            "Consolidado": consolidadoData,
+            "Areas": calculatedAreas,
+            "Insights": insightsData,
+            "6ºA": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 3.76, "StatusText": "Superou Diamante (+7.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 2.7, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 4.46, "StatusText": "Superou Diamante (+27.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.1, "StatusText": "Superou Diamante (+5.1%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 3.4, "Ouro": 3.8, "Diamante": 4.1, "Resultado": 4.66, "StatusText": "Superou Diamante (+13.7%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 4.1, "StatusText": "Avançou vs Base (+7.9%)", "StatusColor": statusColors.avanco, "Icon": "📈", "RowType": "row-padrao" },
+                { "Disciplina": "L. Portuguesa", "Base": 5.0, "Ouro": 5.3, "Diamante": 5.6, "Resultado": 4.78, "StatusText": "Ponto de Atenção (-4.4%)", "StatusColor": statusColors.atencao, "Icon": "⚠️", "RowType": "row-atencao" }
+            ],
+            "6ºB": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 3.59, "StatusText": "Superou Diamante (+2.6%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 2.7, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 3.79, "StatusText": "Superou Diamante (+8.3%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 3.6, "StatusText": "Superou Ouro (+2.9%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "Matemática", "Base": 3.4, "Ouro": 3.8, "Diamante": 4.1, "Resultado": 4.34, "StatusText": "Superou Diamante (+5.9%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 3.83, "StatusText": "Avançou vs Base (+0.8%)", "StatusColor": statusColors.avanco, "Icon": "📈", "RowType": "row-padrao" }
+            ],
+            "6ºC": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 3.44, "StatusText": "Superou Ouro (+11.0%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "Ciências", "Base": 2.7, "Ouro": 3.1, "Diamante": 3.5, "Resultado": 3.41, "StatusText": "Superou Ouro (+10.0%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 3.88, "StatusText": "Superou Ouro (+10.9%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "Matemática", "Base": 3.4, "Ouro": 3.8, "Diamante": 4.1, "Resultado": 4.47, "StatusText": "Superou Diamante (+9.0%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 4.22, "StatusText": "Superou Ouro (+0.5%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" }
+            ],
+            "7ºA": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.03, "StatusText": "Superou Diamante (+3.3%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 3.0, "Ouro": 3.4, "Diamante": 3.8, "Resultado": 3.52, "StatusText": "Superou Ouro (+3.5%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.45, "StatusText": "Superou Diamante (+14.1%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 2.6, "Ouro": 3.0, "Diamante": 3.4, "Resultado": 3.66, "StatusText": "Superou Diamante (+7.6%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 4.83, "StatusText": "Superou Diamante (+7.3%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" }
+            ],
+            "7ºB": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.31, "StatusText": "Superou Diamante (+10.5%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 3.0, "Ouro": 3.4, "Diamante": 3.8, "Resultado": 3.7, "StatusText": "Superou Ouro (+8.8%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.5, "StatusText": "Superou Diamante (+15.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 2.6, "Ouro": 3.0, "Diamante": 3.4, "Resultado": 4.2, "StatusText": "Superou Diamante (+23.5%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 5.17, "StatusText": "Superou Diamante (+14.9%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" }
+            ],
+            "7ºC": [
+                { "Disciplina": "Geografia", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.18, "StatusText": "Superou Diamante (+7.2%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 3.0, "Ouro": 3.4, "Diamante": 3.8, "Resultado": 3.9, "StatusText": "Superou Diamante (+2.6%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "História", "Base": 3.1, "Ouro": 3.5, "Diamante": 3.9, "Resultado": 4.81, "StatusText": "Superou Diamante (+23.3%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 2.6, "Ouro": 3.0, "Diamante": 3.4, "Resultado": 4.5, "StatusText": "Superou Diamante (+32.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 3.8, "Ouro": 4.2, "Diamante": 4.5, "Resultado": 5.07, "StatusText": "Superou Diamante (+12.7%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" }
+            ],
+            "8ºA": [
+                { "Disciplina": "Geografia", "Base": 2.9, "Ouro": 3.3, "Diamante": 3.7, "Resultado": 3.9, "StatusText": "Superou Diamante (+5.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Ciências", "Base": 3.4, "Ouro": 3.8, "Diamante": 4.1, "Resultado": 4.05, "StatusText": "Superou Ouro (+6.6%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "História", "Base": 2.9, "Ouro": 3.3, "Diamante": 3.7, "Resultado": 3.87, "StatusText": "Superou Diamante (+4.6%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 2.8, "Ouro": 3.2, "Diamante": 3.6, "Resultado": 3.55, "StatusText": "Superou Ouro (+10.9%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "L. Inglesa", "Base": 3.5, "Ouro": 3.9, "Diamante": 4.2, "Resultado": 3.33, "StatusText": "Ponto de Atenção (-4.9%)", "StatusColor": statusColors.atencao, "Icon": "⚠️", "RowType": "row-atencao" }
+            ],
+            "8ºB": [
+                { "Disciplina": "Geografia", "Base": 2.9, "Ouro": 3.3, "Diamante": 3.7, "Resultado": 3.59, "StatusText": "Superou Ouro (+8.8%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "Ciências", "Base": 3.4, "Ouro": 3.8, "Diamante": 4.1, "Resultado": 4.28, "StatusText": "Superou Diamante (+4.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "História", "Base": 2.9, "Ouro": 3.3, "Diamante": 3.7, "Resultado": 4.2, "StatusText": "Superou Diamante (+13.5%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 2.8, "Ouro": 3.2, "Diamante": 3.6, "Resultado": 3.38, "StatusText": "Superou Ouro (+5.6%)", "StatusColor": statusColors.ouro, "Icon": "🏆", "RowType": "row-ouro" },
+                { "Disciplina": "L. Inglesa", "Base": 3.5, "Ouro": 3.9, "Diamante": 4.2, "Resultado": 3.44, "StatusText": "Ponto de Atenção (-1.7%)", "StatusColor": statusColors.atencao, "Icon": "⚠️", "RowType": "row-atencao" }
+            ],
+            "9ºA": [
+                { "Disciplina": "Geografia", "Base": 3.5, "Ouro": 3.9, "Diamante": 4.2, "Resultado": null, "StatusText": "Aguardando Nota", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" },
+                { "Disciplina": "Ciências", "Base": 4.3, "Ouro": 4.7, "Diamante": 5.0, "Resultado": null, "StatusText": "Aguardando Nota", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" },
+                { "Disciplina": "História", "Base": 3.3, "Ouro": 3.7, "Diamante": 4.0, "Resultado": null, "StatusText": "Aguardando Nota", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" },
+                { "Disciplina": "Matemática", "Base": 3.1, "Ouro": 3.4, "Diamante": 3.8, "Resultado": null, "StatusText": "Aguardando Nota", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" },
+                { "Disciplina": "L. Inglesa", "Base": 4.2, "Ouro": 4.6, "Diamante": 4.9, "Resultado": null, "StatusText": "Aguardando Nota", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" },
+                { "Disciplina": "Média Global", "Base": null, "Ouro": null, "Diamante": null, "Resultado": null, "StatusText": "Aguardando Nota (Amostragem)", "StatusColor": statusColors.aguardando, "Icon": "⏳", "RowType": "row-padrao" }
+            ],
+            "9ºB": [
+                { "Disciplina": "Geografia", "Base": 3.5, "Ouro": 3.9, "Diamante": 4.2, "Resultado": 3.41, "StatusText": "Ponto de Atenção (-2.6%)", "StatusColor": statusColors.atencao, "Icon": "⚠️", "RowType": "row-atencao" },
+                { "Disciplina": "Ciências", "Base": 4.3, "Ouro": 4.7, "Diamante": 5.0, "Resultado": 4.31, "StatusText": "Avançou vs Base (+0.2%)", "StatusColor": statusColors.avanco, "Icon": "📈", "RowType": "row-padrao" },
+                { "Disciplina": "História", "Base": 3.3, "Ouro": 3.7, "Diamante": 4.0, "Resultado": 4.49, "StatusText": "Superou Diamante (+12.3%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "Matemática", "Base": 3.1, "Ouro": 3.4, "Diamante": 3.8, "Resultado": 4.08, "StatusText": "Superou Diamante (+7.4%)", "StatusColor": statusColors.diamante, "Icon": "💎", "RowType": "row-diamante" },
+                { "Disciplina": "L. Inglesa", "Base": 4.2, "Ouro": 4.6, "Diamante": 4.9, "Resultado": 4.3, "StatusText": "Avançou vs Base (+2.4%)", "StatusColor": statusColors.avanco, "Icon": "📈", "RowType": "row-padrao" }
+            ]
+        };
+
+        const turmas = Object.keys(data); 
+        const menuContainer = document.getElementById('menu-container');
+        const contentArea = document.getElementById('content-area');
+
+        // Render Menu
+        turmas.forEach((turma, index) => {
+            const btn = document.createElement('button');
+            
+            // Determinar classe de cor
+            let colorClass = 'btn-consolidado';
+            if (turma === 'Areas') colorClass = 'btn-areas';
+            else if (turma === 'Insights') colorClass = 'btn-insights';
+            else if (turma.includes('6º')) colorClass = 'btn-6';
+            else if (turma.includes('7º')) colorClass = 'btn-7';
+            else if (turma.includes('8º')) colorClass = 'btn-8';
+            else if (turma.includes('9º')) colorClass = 'btn-9';
+
+            btn.className = `tab-btn ${colorClass} px-5 py-3 text-sm flex-shrink-0 outline-none focus:outline-none`;
+            btn.textContent = turma === 'Consolidado' ? 'Consolidado' : 
+                              turma === 'Areas' ? 'Áreas' : 
+                              turma === 'Insights' ? 'Insights' : 
+                              `Turma ${turma}`;
+            
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                if(turma === 'Areas') renderAreasCard();
+                else if(turma === 'Insights') renderInsightsCard();
+                else if(turma === 'Consolidado') renderConsolidado();
+                else renderCard(turma, colorClass);
+            };
+            
+            menuContainer.appendChild(btn);
+            if(index === 0) btn.click();
+        });
+
+        // --- RENDERIZADORES ---
+
+        function renderConsolidado() {
+            renderCard('Consolidado', 'btn-consolidado');
+            
+            // Simulação de Cenários 9ºA
+            const div = document.createElement('div');
+            div.className = "mt-8 grid md:grid-cols-2 gap-6 animate-fadeIn";
+            div.innerHTML = `
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-gray-400 card-hover">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        📉 Cenário 1: Base Zero (Piso)
+                        <span class="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded">Se 9ºA = 0</span>
+                    </h3>
+                    <div class="mt-4 flex justify-between items-end">
+                        <div>
+                            <p class="text-sm text-gray-600">Impacto na Média da Escola</p>
+                            <p class="text-3xl font-black text-gray-700 mt-1">3.76</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">💎 Superou Diamante</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-500 card-hover">
+                    <h3 class="font-bold text-indigo-800 flex items-center gap-2">
+                        📈 Cenário 2: Base Esperada
+                        <span class="text-xs font-normal text-indigo-100 bg-indigo-600 px-2 py-1 rounded">Se 9ºA = 3.7</span>
+                    </h3>
+                    <div class="mt-4 flex justify-between items-end">
+                        <div>
+                            <p class="text-sm text-gray-600">Impacto na Média da Escola</p>
+                            <p class="text-3xl font-black text-indigo-700 mt-1">4.13</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">💎 Superou Diamante</span>
+                    </div>
+                </div>
+            `;
+            document.querySelector('.turma-card').appendChild(div);
+        }
+
+        function renderAreasCard() {
+            const items = data['Areas'];
+            let html = `
+                <div class="turma-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-purple-50 to-white">
+                        <div class="flex items-center gap-3">
+                            <span class="w-1.5 h-8 bg-purple-600 rounded-full"></span>
+                            <div>
+                                <h2 class="text-2xl font-black text-purple-800">Resultados por Área</h2>
+                                <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Médias Consolidadas (2 Casas Decimais)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            `;
+            items.forEach(area => {
+                html += `
+                    <div class="p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center text-center hover:shadow-md transition-all hover:bg-purple-50/30 card-hover">
+                        <div class="text-4xl mb-4 p-4 rounded-full bg-slate-50">${area.Icon}</div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-1">${area.Area}</h3>
+                        <p class="text-xs text-slate-500 mb-4">${area.Disciplinas.join(" • ")}</p>
+                        <div class="text-5xl font-black text-pei mb-2">${area.Resultado.toFixed(2)}</div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${area.Color}">Média da Área</span>
+                    </div>
+                `;
+            });
+            html += `</div></div>`;
+            contentArea.innerHTML = html;
+        }
+
+        function renderInsightsCard() {
+            const ins = data['Insights'];
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="turma-card bg-white p-6 rounded-xl shadow-sm border-t-4 border-green-500 card-hover">
+                        <h3 class="font-bold text-green-700 text-lg mb-4 flex items-center gap-2">🚀 Maiores Avanços <span class="text-xs text-green-600 bg-green-50 px-2 rounded">vs Base</span></h3>
+                        <div class="space-y-3">
+            `;
+            ins.topAdvance.forEach(i => {
+                html += `<div class="flex justify-between items-center p-3 bg-gray-50 rounded hover:bg-green-50 transition"><span class="font-bold text-gray-700">${i.Turma} • ${i.Disciplina}</span><span class="font-black text-green-600">${i.Delta}</span></div>`;
+            });
+            html += `   </div></div>
+                    <div class="turma-card bg-white p-6 rounded-xl shadow-sm border-t-4 border-orange-500 card-hover">
+                        <h3 class="font-bold text-orange-700 text-lg mb-4 flex items-center gap-2">⚠️ Pontos de Atenção <span class="text-xs text-orange-600 bg-orange-50 px-2 rounded">Recuo</span></h3>
+                        <div class="space-y-3">
+            `;
+            ins.attentionPoints.forEach(i => {
+                html += `<div class="flex justify-between items-center p-3 bg-gray-50 rounded hover:bg-orange-50 transition"><span class="font-bold text-gray-700">${i.Turma} • ${i.Disciplina}</span><span class="font-black text-orange-600">${i.Delta}</span></div>`;
+            });
+            html += `   </div></div>
+                    <div class="turma-card bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-500 card-hover">
+                        <h3 class="font-bold text-blue-700 text-lg mb-4 flex items-center gap-2">🎯 Foco no Desafio <span class="text-xs text-blue-600 bg-blue-50 px-2 rounded">Rumo ao Diamante</span></h3>
+                        <div class="space-y-3">
+            `;
+            ins.challengeFocus.forEach(i => {
+                html += `<div class="p-3 bg-gray-50 rounded hover:bg-blue-50 transition"><div class="flex justify-between font-bold text-gray-700"><span>${i.Turma} • ${i.Disciplina}</span></div><div class="text-xs text-blue-500 mt-1">${i.Msg}</div></div>`;
+            });
+            html += `   </div></div></div>`;
+            contentArea.innerHTML = html;
+        }
+
+        function renderCard(turmaName, colorClass) {
+            const items = data[turmaName];
+            
+            let titleColor = 'text-zinc-800'; 
+            if (turmaName.includes('6º')) titleColor = 'text-emerald-700';
+            else if (turmaName.includes('7º')) titleColor = 'text-blue-700';
+            else if (turmaName.includes('8º')) titleColor = 'text-amber-600';
+            else if (turmaName.includes('9º')) titleColor = 'text-indigo-700'; 
+
+            let html = `
+                <div class="turma-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-slate-50 to-white">
+                        <div class="flex items-center gap-3">
+                            <span class="w-1.5 h-8 bg-pei rounded-full"></span>
+                            <div>
+                                <h2 class="text-2xl font-black ${titleColor}">
+                                    ${turmaName === 'Consolidado' ? 'Consolidado da Escola' : 'Turma ' + turmaName}
+                                </h2>
+                                <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">
+                                    ${turmaName === 'Consolidado' ? 'Média Geral das Disciplinas' : 'Painel Pedagógico Individual'}
+                                    ${turmaName === '9ºA' ? '• <span class="text-orange-500 font-bold">Aguardando Nota (Amostragem)</span>' : ''}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold rounded-tl-lg">Disciplina</th>
+                                    <th class="px-6 py-4 text-center font-semibold">Nota Base</th>
+                                    <th class="px-6 py-4 text-center text-yellow-600 font-black bg-yellow-50/50 border-l border-r border-yellow-100">Meta Ouro</th>
+                                    <th class="px-6 py-4 text-center text-blue-600 font-black bg-blue-50/50 border-r border-blue-100">Meta Diamante</th>
+                                    <th class="px-6 py-4 text-center text-white bg-[#008568]">Resultado</th>
+                                    <th class="px-6 py-4 text-center rounded-tr-lg font-bold">Análise de Metas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+            `;
+
+            items.forEach(row => {
+                const resVal = row.Resultado !== null ? row.Resultado.toFixed(2) : '-';
+                const baseVal = row.Base !== null ? row.Base.toFixed(1) : '-';
+                const ouroVal = row.Ouro !== null ? row.Ouro.toFixed(1) : '-';
+                const diamVal = row.Diamante !== null ? row.Diamante.toFixed(1) : '-';
+
+                html += `
+                    <tr class="hover-row ${row.RowType || 'row-padrao'}">
+                        <td class="px-6 py-4 font-bold text-slate-700 group-hover:text-[#008568] transition-colors">${row.Disciplina}</td>
+                        <td class="px-6 py-4 text-center text-slate-500 font-medium">${baseVal}</td>
+                        <td class="px-6 py-4 text-center font-bold text-yellow-700 bg-yellow-50/30 border-l border-r border-yellow-100">${ouroVal}</td>
+                        <td class="px-6 py-4 text-center font-bold text-blue-700 bg-blue-50/30 border-r border-blue-100">${diamVal}</td>
+                        <td class="px-6 py-4 text-center font-black text-[#008568] text-lg bg-green-50/30">${resVal}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border shadow-sm ${row.StatusColor}">
+                                ${row.Icon} ${row.StatusText}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table></div></div>`;
+            contentArea.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
